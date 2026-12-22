@@ -1,9 +1,35 @@
-import React from "react";
-import SRKsign from "./../public/SRK_Sign.png";
-const Invoice = ({ data }) => {
-  console.log(data);
+import { Link } from "react-router";
+import SRKsign from "./assets/SRK_Sign.png";
 
-    const dateFormater = (data) => {
+const BLANK = "________________________";
+const orBlank = (value) =>
+  value === undefined || value === null || value === "" || value === "-"
+    ? BLANK
+    : value;
+const toNumber = (value) => {
+  const n = parseFloat(value);
+  return Number.isFinite(n) ? n : 0;
+};
+const formatRs = (value) =>
+  `${toNumber(value).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Rs`;
+
+const Invoice = ({ data = [] }) => {
+  if (!data.length) {
+    return (
+      <main className="empty-state">
+        <h1>No invoice loaded</h1>
+        <p>Select rows from your Excel sheet to generate an invoice.</p>
+        <Link to="/" className="btn-primary">
+          Back to file selection
+        </Link>
+      </main>
+    );
+  }
+
+  const first = data[0];
+  const returnedItems = data.filter((item) => item.status === "CLOSED");
+
+  const dateFormater = (data) => {
     if (!data || data === "-") return ""; // return empty string, not false or Date
     try {
       const date = new Date(data);
@@ -19,16 +45,20 @@ const Invoice = ({ data }) => {
     }
   };
 
-  const total = data.reduce(
-    (sum, item) => sum + (parseFloat(item.amount) || 0),
-    0
-  );
-  const advance = data.reduce(
-    (sum, item) => sum + (parseFloat(item.advance) || 0),
-    0
-  );
+  const total = data.reduce((sum, item) => sum + toNumber(item.amount), 0);
+  const advance = data.reduce((sum, item) => sum + toNumber(item.advance), 0);
+  const balance = total - advance;
 
   return (
+    <>
+    <nav className="invoice-toolbar" aria-label="Invoice actions">
+      <Link to="/" className="btn-secondary">
+        &larr; New invoice
+      </Link>
+      <button type="button" className="btn-primary" onClick={() => window.print()}>
+        Print invoice
+      </button>
+    </nav>
     <div className="invoice-container">
       <header className="invoice-header">
         <div className="company-branding">
@@ -58,17 +88,17 @@ const Invoice = ({ data }) => {
           </div>
           <div className="field">
             <span className="label">Delivery Date:</span>
-            <span className="value">{dateFormater(data[0].delivery)}</span>
+            <span className="value">{dateFormater(first.delivery)}</span>
           </div>
           <div className="field">
             <span className="label">Return Date:</span>
-            <span className="value">{dateFormater(data[0].return)}</span>
+            <span className="value">{dateFormater(first.return)}</span>
           </div>
         </div>
         <div className="invoice-right">
           <div className="field">
             <span className="label">Name:</span>
-            <span className="value">{data[0]?.name}</span>
+            <span className="value">{first.name}</span>
           </div>
           <div className="field">
             <span className="label">Vehicle Number:</span>
@@ -89,7 +119,7 @@ const Invoice = ({ data }) => {
             <th className="">Delivered Item Details</th>
             <th className="size">Size</th>
             <th className="quantity">Qty</th>
-            <th className="rate">Rant/Day</th>
+            <th className="rate">Rent/Day</th>
             <th className="amount">Daily Rental Fee</th>
             <th className="discount">Advance</th>
           </tr>
@@ -101,54 +131,53 @@ const Invoice = ({ data }) => {
               <td className="item-description">{item.item}</td>
               <td className="size">{item.size}</td>
               <td className="quantity">{item.qty}</td>
-              <td className="rate">{item.price} Rs </td>
-              <td className="amount">{item.qty * item.price} Rs</td>
+              <td className="rate">{formatRs(item.price)}</td>
+              <td className="amount">
+                {formatRs(toNumber(item.qty) * toNumber(item.price))}
+              </td>
               <td className="discount">
-                {item.advance === "-" ? "-" : item.advance + "   Rs"}
+                {item.advance === "-" ? "-" : formatRs(item.advance)}
               </td>
             </tr>
           ))}
+          <tr className="spacer-row" aria-hidden="true">
+            <td colSpan={7}></td>
+          </tr>
         </tbody>
-
-        <div className="space"></div>
-        {
-          <thead>
-            <tr>
-              <th className="serial-no">S.No</th>
-              <th className="">Returned Item Details</th>
-              <th className="size">Size</th>
-              <th className="quantity">Qty</th>
-              <th className="rate">Days</th>
-              <th className="amount">Amount</th>
-              <th className="discount">Balance</th>
-            </tr>
-          </thead>
-        }
-        {data
-          .filter((item) => item.status === "CLOSED")
-          .map((item, index) => (
+        <tbody>
+          <tr>
+            <th scope="col" className="serial-no">S.No</th>
+            <th scope="col">Returned Item Details</th>
+            <th scope="col" className="size">Size</th>
+            <th scope="col" className="quantity">Qty</th>
+            <th scope="col" className="rate">Days</th>
+            <th scope="col" className="amount">Amount</th>
+            <th scope="col" className="discount">Balance</th>
+          </tr>
+        {returnedItems.length === 0 && (
+          <tr className="item-row">
+            <td colSpan={7} className="empty-row">
+              No items returned yet
+            </td>
+          </tr>
+        )}
+        {returnedItems.map((item, index) => (
             <tr key={item.billNo} className="item-row">
               <td className="serial-no">{index + 1}</td>
               <td className="item-description">{item.item}</td>
               <td className="size">{item.size}</td>
               <td className="quantity">{item.qty}</td>
               <td className="rate">{item.days}</td>
-              <td className="amount">{item.amount} Rs</td>
-              <td className="discount">{total - advance} Rs</td>
+              <td className="amount">{formatRs(item.amount)}</td>
+              <td className="discount">{formatRs(balance)}</td>
             </tr>
           ))}
-
-        {/* {data.filter((item) => {
-          console.log(item.status)
-          if(item.status == "CLOSED")return (
-            
-          );
-        })} */}
+        </tbody>
       </table>
 
       {/* Total Section */}
       <div className="total-section">
-        <div className="total-label">Total: {total - advance} Rs</div>
+        <div className="total-label">Total: {formatRs(balance)}</div>
       </div>
 
       {/* Footer Signature Sections */}
@@ -158,26 +187,22 @@ const Invoice = ({ data }) => {
           <div className="signature-details">
             <div className="field">
               <span className="label">Name:</span>
-              <span className="value">{data[0]?.name}</span>
+              <span className="value">{first.name}</span>
             </div>
             <div className="field">
               <span className="label">Phone No:</span>
               <span className="value">
-                {data[0].cusNumber != "-"
-                  ? data[0].cusNumber
-                  : "________________________"}
+                {orBlank(first.cusNumber)}
               </span>
             </div>
             <div className="field">
               <span className="label">Address:</span>
-              <span className="value">________________________</span>
+              <span className="value">{BLANK}</span>
             </div>
             <div className="field">
               <span className="label">Aadhar:</span>
               <span className="value">
-                {data[0].aadhar != "-"
-                  ? data[0].aadhar
-                  : "________________________"}
+                {orBlank(first.aadhar)}
               </span>
             </div>
           </div>
@@ -189,33 +214,25 @@ const Invoice = ({ data }) => {
             <div className="field">
               <span className="label">Name:</span>
               <span className="value">
-                {data[0].ownerName === "-"
-                  ? "________________________"
-                  : data[0].ownerName}
+                {orBlank(first.ownerName)}
               </span>
             </div>
             <div className="field">
               <span className="label">Phone No:</span>
               <span className="value">
-                {data[0].ownerPh === "-"
-                  ? "________________________"
-                  : data[0].ownerPh}
+                {orBlank(first.ownerPh)}
               </span>
             </div>
             <div className="field">
               <span className="label">Address:</span>
               <span className="value">
-                {data[0].siteAddress === "-"
-                  ? "________________________"
-                  : data[0].siteAddress}
+                {orBlank(first.siteAddress)}
               </span>
             </div>
             <div className="field">
               <span className="label">Landmark:</span>
               <span className="value">
-                {data[0].siteLandmark === "-"
-                  ? "________________________"
-                  : data[0].siteLandmark}
+                {orBlank(first.siteLandmark)}
               </span>
             </div>
           </div>
@@ -241,15 +258,15 @@ const Invoice = ({ data }) => {
           <div>Thank you for your business Visit again</div>
         </div>
         <div className="footer-right">
-          <img height={"30px"} src={SRKsign} alt="sign" />
+          <img height={30} src={SRKsign} alt="SRK authorised signature" />
           <div>For</div>
           <div>
             <strong>SRK Retails and Equipments</strong>
           </div>
-          {/* <div className="signature-line"></div> */}
         </div>
       </div>
     </div>
+    </>
   );
 };
 

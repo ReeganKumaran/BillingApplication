@@ -1,12 +1,27 @@
-# React + Vite
+# SRK Billing Application
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A small React + Vite app that turns rows of the SRK rental Excel workbook into a
+printable A4 invoice for SRK Retails and Equipments.
 
-Currently, two official plugins are available:
+## How it works
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+1. Open the app and enter the start row (and optionally the end row) of the
+   customer's entries, plus the worksheet number (defaults to 1).
+2. Choose the `.xlsx` workbook and click **Generate invoice**.
+3. Review the invoice and click **Print invoice** (or use the browser's print
+   dialog). The toolbar is hidden on the printed page.
 
-## Expanding the ESLint configuration
+Up to 20 rows can go on one invoice. Rows that are marked `CLOSED` in the sheet
+are listed in the "Returned Item Details" table.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Development
+
+```bash
+npm install
+npm run dev      # start the dev server
+npm run lint     # ESLint
+npm run build    # single-file production build in dist/index.html
+```
+
+The build uses `vite-plugin-singlefile`, so `dist/index.html` is a standalone
+file that can be opened directly in a browser.
