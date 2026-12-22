@@ -8,15 +8,22 @@
 body {
   font-family: "Arial", sans-serif;
   background-color: #f5f5f5;
+}
+
+/* The sheet keeps its A4 width, so small screens scroll it sideways here
+   instead of scrolling the whole page. */
+.invoice-page {
   padding: 20px;
-  position: absolute;
+}
+.invoice-scroll {
+  overflow-x: auto;
 }
 
 /* A4 Paper Size Container */
 .invoice-container {
-  max-width: 210mm;
-  min-width: 210mm;
-  max-height: 297mm;
+  display: flex;
+  flex-direction: column;
+  width: 210mm;
   min-height: 297mm;
   margin: 0 auto;
   background: white;
@@ -34,7 +41,6 @@ body {
 }
 
 .grace-text {
-  margin-top: -10px;
   font-style: italic;
   color: #2c5aa0;
   font-size: 14px;
@@ -44,7 +50,7 @@ body {
 
 }
 .company-name {
-  margin-top: -20px;
+  margin-top: 4px;
 }
 
 .srk-letters {
@@ -54,10 +60,10 @@ body {
   /* font-weight: bold; */
   color: #2c5aa0;
   letter-spacing: 8px;
+  line-height: 0.9;
 }
 
 .company-title {
-  margin-top: -15px;
   font-size: 18px;
   color: #2c5aa0;
   font-weight: bold;
@@ -109,8 +115,7 @@ body {
 .label {
   font-weight: bold;
   color: #2c5aa0;
-  display: inline-block;
-  width: 120px;
+  flex: 0 0 120px;
 }
 
 .value {
@@ -180,20 +185,9 @@ body {
   background-color: #f8f9ff;
 }
 
-.spacer-row {
-  height: 30px;
-}
-
 .empty-row {
   color: #666;
   font-style: italic;
-}
-
-.spacer-row td {
-  border-left: 1px solid #2c5aa0;
-  border-right: 1px solid #2c5aa0;
-  border-top: none;
-  border-bottom: none;
 }
 
 /* Total Section */
@@ -262,10 +256,7 @@ body {
 
 /* Company Footer */
 .company-footer {
-  position: absolute;
-  width: 90%;
-  bottom: 50px;
-  /* border: 1px solid black; */
+  margin-top: auto; /* sits at the bottom of the sheet when there is room */
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
@@ -305,63 +296,43 @@ body {
 
 /* Print Styles */
 @media print {
-  .company-footer {
-    width: 94%;
-  }
   .selector-page,
   .invoice-toolbar {
     display: none;
   }
   body {
     background-color: white;
+  }
+  .invoice-page {
     padding: 0;
   }
+  .invoice-scroll {
+    overflow: visible;
+  }
 
+  /* Long invoices continue on extra pages, each with its own border. */
   .invoice-container {
     box-shadow: none;
     margin: 0;
-    max-width: 210mm;
-    min-width: 210mm;
     min-height: 296mm;
-    max-height: 296mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  /* Tighter rows so more items fit on one sheet. */
+  .items-table th,
+  .items-table td {
+    padding: 6px 8px;
+  }
+  .items-table tr,
+  .total-section,
+  .signature-section,
+  .footer-notice,
+  .company-footer {
+    break-inside: avoid;
   }
 
   @page {
     size: A4;
     margin: 0;
-  }
-}
-
-/* Responsive adjustments for screen viewing */
-@media screen and (max-width: 768px) {
-  .invoice-container {
-    width: 100%;
-    padding: 10px;
-  }
-
-  .invoice-info {
-    flex-direction: column;
-  }
-
-  .invoice-left,
-  .invoice-right {
-    width: 100%;
-    margin-bottom: 10px;
-  }
-
-
-  /* .signature-section > .signature-box {
-        flex-grow: 1;
-    } */
-
-  .signature-box {
-    width: 100%;
-    margin-bottom: 10px;
-  }
-
-  .company-footer {
-    flex-direction: column;
-    text-align: center;
-    gap: 20px;
   }
 }

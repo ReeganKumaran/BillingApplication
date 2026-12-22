@@ -3,9 +3,6 @@ import "./style/card.css";
 import ExcelJS from "exceljs";
 import { useNavigate } from "react-router";
 
-// Max rows that fit on one A4 invoice without breaking the layout.
-const MAX_ROWS = 20;
-
 // ExcelJS returns rich text, hyperlinks and formulas as objects; flatten them
 // to plain values so React can render them. Dates are kept as Date objects.
 const cellValue = (value) => {
@@ -56,10 +53,6 @@ function CustomerSelector({ setData }) {
       setError("End row must be greater than or equal to start row.");
       return;
     }
-    if (end - start + 1 > MAX_ROWS) {
-      setError(`Select at most ${MAX_ROWS} rows for a single invoice.`);
-      return;
-    }
     if (!Number.isInteger(sheetNo) || sheetNo < 1) {
       setError("Worksheet number must be 1 or more.");
       return;
@@ -84,11 +77,16 @@ function CustomerSelector({ setData }) {
       }
 
       const rows = [];
-      for (let i = start; i <= end; i++) {
+      const lastRow = Math.min(end, worksheet.rowCount);
+      for (let i = start; i <= lastRow; i++) {
         const row = worksheet.getRow(i);
         if (!row.hasValues) continue;
         // slice(1) removes index 0, which ExcelJS always leaves undefined.
         const item = row.values.slice(1);
+        // Unused rows still hold the pre-filled formulas, so check the
+        // name, item and quantity cells to tell whether it is a real entry.
+        if (![item[1], item[2], item[4]].some((v) => cellValue(v) !== undefined))
+          continue;
         const status = cellValue(item[17]);
         const closed = status === "CLOSED";
 

@@ -11,8 +11,8 @@ printable A4 invoice for SRK Retails and Equipments.
 3. Review the invoice and click **Print invoice** (or use the browser's print
    dialog). The toolbar is hidden on the printed page.
 
-Up to 20 rows can go on one invoice. Rows that are marked `CLOSED` in the sheet
-are listed in the "Returned Item Details" table.
+Rows marked `CLOSED` in the sheet are also listed in the "Returned Item Details"
+table. Invoices that do not fit on one A4 sheet continue on the next page.
 
 ## Development
 
